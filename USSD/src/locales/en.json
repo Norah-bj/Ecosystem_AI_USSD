@@ -1,0 +1,114 @@
+{
+  "welcome": {
+    "title": "Welcome to MotherLink",
+    "subtitle": "Parent Assistance System",
+    "select_language": "Select Language",
+    "kinyarwanda": "Kinyarwanda",
+    "english": "English"
+  },
+  "main": {
+    "title": "Menu",
+    "registration": "Registration",
+    "update_info": "Update Info",
+    "ask_question": "Ask a Question",
+    "distress": "Distress",
+    "ai_assistance": "Health Advice",
+    "settings": "Settings",
+    "go_back": "Go Back"
+  },
+  "registration": {
+    "title": "Registration",
+    "pregnant": "Register as a Pregnant Mother",
+    "mother": "Register as a Mother",
+    "step_name": "Enter your name",
+    "step_id": "Enter your ID number",
+    "step_insurance": "Do you have insurance? 1.Yes 2.No",
+    "step_location": "Enter District, Sector, Cell",
+    "step_pregnancy_months": "Enter months pregnant",
+    "step_health_center": "Enter your health center or press 1 to auto-link nearby",
+    "confirm_consent": "Do you consent to your data being used for healthcare purposes? 1.Yes 2.No",
+    "registration_complete": "Thank you! You are registered. Your MotherLink ID is: {{id}}"
+  },
+  "update_info": {
+    "title": "Update Info",
+    "menu": "Select what you want to update:\n1. Location\n2. Insurance\n3. ID Number\n4. Health Center\n5. Months Pregnant (Pregnant only)\n6. Exit",
+    "update_location": "Enter new District, Sector, Cell",
+    "update_insurance": "Do you have insurance? 1.Yes 2.No",
+    "update_id": "Enter new ID number",
+    "update_health_center": "Enter health center or press 1 to auto-link nearby",
+    "update_pregnancy_months": "Enter months pregnant",
+    "update_success": "Your information has been updated successfully!",
+    "go_back": "Go Back"
+  },
+  "emergencies": {
+    "title": "Emergencies",
+    "view_emergencies": "View Emergencies",
+    "report_emergency": "Report Emergency",
+    "my_emergencies": "My Emergencies",
+    "go_back": "Go Back"
+  },
+  "report_emergency": {
+    "title": "Report Emergency",
+    "pregnant": "Pregnant Mother",
+    "mother": "Mother",
+    "child": "Child",
+    "other": "Other",
+    "go_back": "Go Back",
+    "additional_info_prompt": "Provide more details about the emergency (optional)\n\nType your message or press 1 to skip"
+  },
+  "ai_assistance": {
+    "title": "Health Advice",
+    "select_category": "Select a category to get AI assistance",
+    "diet": "Diet & Nutrition",
+    "mental": "Mental Health",
+    "child": "Pregnancy & Child Care",
+    "consultations": "Consultation & Medical Care",
+    "custom": "Ask Your Question",
+    "go_back": "Go Back",
+    "custom_prompt": "Type your question about an issue or press 1 to go back",
+    "getting_guidance": "Getting AI assistance...",
+    "guidance_title": "AI Assistance"
+  },
+  "distress": {
+    "title": "Urgent Help",
+    "message": "Are you in urgent danger? Confirm to send immediate help.",
+    "confirm": "Confirm",
+    "cancel": "Cancel"
+  },
+  "settings": {
+    "title": "Settings",
+    "change_language": "Change Language",
+    "terms_of_service": "Terms of Service",
+    "privacy_policy": "Privacy Policy",
+    "go_back": "Go Back"
+  },
+  "languages": {
+    "title": "Select Language",
+    "english": "English",
+    "kinyarwanda": "Kinyarwanda",
+    "go_back": "Go Back"
+  },
+  "hotlines": {
+    "title": "Emergency Hotlines",
+    "police": "Police: 112",
+    "ambulance": "Ambulance: 912",
+    "fire": "Fire Brigade: 111",
+    "go_back": "Go Back"
+  },
+  "responses": {
+    "emergency_reported": "Thank you! Emergency {{type}} reported.\n\nReference Number: {{reference}}\n\nMessage sent via phone. Help is on the way. Stay safe!",
+    "emergency_reported_fallback": "Emergency reported.\n\nReference Number: {{reference}}\n\nHelp is coming!",
+    "distress_activated": "URGENT HELP ACTIVATED!\n\nReference Number: {{reference}}\n\nRescuers notified. Assistance is coming. Stay strong and careful.",
+    "invalid_option": "Invalid option selected",
+    "no_emergencies": "No emergencies found",
+    "no_user_emergencies": "You have no emergencies",
+    "emergency_not_found": "Emergency not found",
+    "unable_to_load": "Unable to load {{item}}"
+  },
+  "common": {
+    "go_back": "Go Back",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "continue": "Continue"
+  }
+}

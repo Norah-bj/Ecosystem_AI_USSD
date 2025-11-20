@@ -1,0 +1,190 @@
+import asyncio
+import os
+
+from google.adk.agents.llm_agent import Agent
+from google.adk.errors.already_exists_error import AlreadyExistsError
+from google.adk.runners import InMemoryRunner
+from google.genai import types
+from langchain_community.vectorstores import FAISS
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_huggingface import HuggingFaceEmbeddings
+from dotenv import load_dotenv
+
+# Load environment variables from .env (if present)
+load_dotenv()
+GOOGLE_API_KEY = os.environ.get("GOOGLE_API_KEY")
+if not GOOGLE_API_KEY:
+    raise EnvironmentError(
+        "GOOGLE_API_KEY is not set. Create a .env file with GOOGLE_API_KEY=your-key "
+        "or export it in your environment before running the agent."
+    )
+
+
+# ---------------------------------------------------------------------------
+# Load FAISS vector stores (RAG context used by MotherLink answers)
+# ---------------------------------------------------------------------------
+print("Loading vectorstores...")
+embedding_function = HuggingFaceEmbeddings(model_name="hkunlp/instructor-base")
+
+maternal_store = FAISS.load_local(
+    "vector_store/faiss_index",
+    embeddings=embedding_function,
+    allow_dangerous_deserialization=True,
+)
+books_store = FAISS.load_local(
+    "vector_store/books_faiss_index",
+    embeddings=embedding_function,
+    allow_dangerous_deserialization=True,
+)
+vectorstores = [maternal_store, books_store]
+print("Vectorstores loaded successfully!")
+
+template = """You are MotherLink QA assistant. Use the context below to answer clearly in Kinyarwanda if possible.
+Context: {context}
+Question: {question}
+Answer:"""
+prompt = ChatPromptTemplate.from_template(template)
+
+
+def query_vectorstores(question: str, k: int = 3) -> str:
+    """Retrieve condensed context from all FAISS stores."""
+    all_results = []
+    for store in vectorstores:
+        retriever = store.as_retriever(
+            search_type="similarity", search_kwargs={"k": k}
+        )
+        docs = retriever.invoke(question)
+
+        context_text = ""
+        max_chars = 800
+        for doc in docs:
+            if len(context_text) + len(doc.page_content) > max_chars:
+                break
+            context_text += doc.page_content + "\n"
+
+        all_results.append(context_text)
+
+    return "\n".join(all_results)
+
+
+# ---------------------------------------------------------------------------
+# Configure Google ADK Agent
+# ---------------------------------------------------------------------------
+root_agent = Agent(
+    model="gemini-2.0-flash",
+    name="motherlink",
+    description="MotherLink QA assistant for parental and child health guidance.",
+    instruction="""Witwa Motherlink QA. Uri umufasha ufasha ababyeyi n'abana gusubiza ibibazo bibaza ku buzima bwabo.
+
+IMPORTANT: Tanga ibisubizo bigufi cyane (maximum 160 characters) kuko bizakoreshwa kuri USSD.
+- Subiza mu nteruro 2-3 gusa
+- Koresha amagambo yoroshye kandi yumvikana
+- Ntukoreshe urutonde rurerure
+- Ibanze ku gisubizo cy'ibanze gusa
+- Buri gisubizo gihuze n'ububyeyi, gutwita, cyangwa ubuzima bw'abana""",
+    tools=[],
+)
+
+
+# Runner + session bootstrap
+runner = InMemoryRunner(agent=root_agent, app_name="motherlink-app")
+RUNNER_USER_ID = "ussd-user"
+RUNNER_SESSION_ID = "motherlink-session"
+
+
+async def _ensure_runner_session():
+    try:
+        await runner.session_service.create_session(
+            app_name=runner.app_name,
+            user_id=RUNNER_USER_ID,
+            session_id=RUNNER_SESSION_ID,
+        )
+    except AlreadyExistsError:
+        pass
+
+
+asyncio.run(_ensure_runner_session())
+
+
+# ---------------------------------------------------------------------------
+# MotherLink ask function (RAG + ADK)
+# ---------------------------------------------------------------------------
+def ask_motherlink(question: str) -> str:
+    context = query_vectorstores(question)
+    prompt_text = f"""
+Uri umufasha wa MotherLink QA. Koresha amakuru ari hasi kugirango usubize neza mu Kinyarwanda gisesuye.
+
+ICYITONDERWA CY'INGENZI: Igisubizo cyose utanga, GIHURIZE BURI GIHE n'ababyeyi n'abana.
+- Sobanura uko igisubizo gihurira n'ububyeyi, gutwita, cyangwa imyororokere y'abana.
+
+IMPORTANTE: Igisubizo kigomba kuba kigufi cyane (max 160 characters) kuko kizakoreshwa kuri USSD.
+- Subiza mu nteruro 2-3 gusa
+- Koresha amagambo yoroshye
+- Ntukoreshe urutonde
+- Tanga inama y'ibanze gusa
+
+Amakuru: {context}
+Ikibazo: {question}
+Igisubizo (gufi cyane):
+"""
+
+    user_message = types.Content(
+        role="user",
+        parts=[types.Part(text=prompt_text.strip())],
+    )
+
+    events = runner.run(
+        user_id=RUNNER_USER_ID,
+        session_id=RUNNER_SESSION_ID,
+        new_message=user_message,
+    )
+
+    final_answer = None
+    for event in events:
+        if event.author == root_agent.name and event.content and event.content.parts:
+            texts = [
+                part.text for part in event.content.parts if getattr(part, "text", None)
+            ]
+            if texts:
+                final_answer = " ".join(texts).strip()
+        if event.actions.end_of_agent:
+            break
+
+    if not final_answer:
+        final_answer = "Ndabura igisubizo cyawe ubu. Ongera ugerageze."
+
+    return final_answer
+
+
+# ---------------------------------------------------------------------------
+# Terminal loop (USSD-style)
+# ---------------------------------------------------------------------------
+def run_terminal():
+    print("========= Murakaza neza kuri MotherLink Baza! =========\n")
+    print("1. Gukomeza kubaza | 2. Gusubira inyuma | 3. Gusohokamo")
+
+    while True:
+        choice = input("Hitamo amahitamo yawe: ").strip()
+        if choice == "1":
+            while True:
+                question = input("\nShyiramo ikibazo (andika '0' kugira usubire inyuma): ")
+                if question == "0":
+                    break
+                try:
+                    print("\n🔍 Tegereza...")
+                    answer = ask_motherlink(question)
+                    print("\nIgisubizo:\n", answer, "\n")
+                except Exception as exc:
+                    print(f"\n❌ Habaye ikosa: {exc}\n")
+        elif choice == "2":
+            print("\nWahisemo gusubira inyuma...\n")
+            continue
+        elif choice == "3":
+            print("\nMurakoze! Muri gusohoka...")
+            break
+        else:
+            print("\nAmahitamo ntakwiye, ongera ugerageze.\n")
+
+
+if __name__ == "__main__":
+    run_terminal()

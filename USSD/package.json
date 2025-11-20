@@ -1,0 +1,34 @@
+{
+  "name": "motherlink-ussd-server",
+  "version": "1.0.0",
+  "description": "MotherLink USSD backend server for maternal health assistance and emergency response.",
+  "main": "src/server.js",
+  "type": "module",
+  "scripts": {
+    "dev": "nodemon src/server.js",
+    "start": "node src/server.js",
+    "ngrok": "ngrok http --region=eu 8080"
+  },
+  "keywords": [
+    "USSD",
+    "MotherLink",
+    "Express",
+    "AI",
+    "Africa's Talking"
+  ],
+  "author": "Nora",
+  "license": "MIT",
+  "dependencies": {
+    "africastalking": "^0.7.7",
+    "axios": "^1.7.2",
+    "body-parser": "^1.20.2",
+    "dotenv": "^16.6.1",
+    "express": "^4.19.2",
+    "i18n-js": "^4.5.1",
+    "openai": "^4.0.0",
+    "pg": "^8.16.3"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.10"
+  }
+}
