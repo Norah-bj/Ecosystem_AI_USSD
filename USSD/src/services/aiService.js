@@ -201,13 +201,13 @@ export const getHealthTips = async (category, locale = "rw") => {
 
     const questionsEn = {
       diet:
-        "What are simple nutrition tips for a pregnant or postpartum mother to stay healthy with her baby?",
+        "Provide brief advice (100-150 words) on essential foods for a pregnant/postpartum mother and baby, in numbered points (1-3). Include portion sizes and meal timing. Use simple language.",
       mental:
-        "What are basic mental health tips for a mother, especially when she feels sad, stressed or overwhelmed?",
+        "Share brief tips (100-150 words) for mental health, in numbered points (1-3). Explain simple ways to manage stress, anxiety, and maintain emotional well-being. Use clear, reassuring language.",
       child:
-        "What are basic tips to care for a young baby and danger signs that mean the baby should go to a clinic?",
+        "Give short tips (100-150 words) for baby care, in numbered points (1-3). List danger signs that require immediate medical attention and simple ways to keep the baby healthy. Use simple, clear language.",
       consultations:
-        "When should a mother visit a clinic and what should she prepare before going for a consultation?",
+        "Provide brief advice (100-150 words) about clinic visits, in numbered points (1-3). Explain what to prepare before going to the doctor and what to expect. Include what documents to bring. Use simple, clear language."
     };
 
     const questions = isRw ? questionsRw : questionsEn;

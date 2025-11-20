@@ -300,8 +300,8 @@ export const handleUSSDRequest = async (text, userData) => {
     sessionManager.setSession(userData.sessionId, session);
   }
 
-  const locale = session.language || "rw";
-  const ussdMenus = getUssdMenus(locale);
+  let locale = session.language || "rw";
+  let ussdMenus = getUssdMenus(locale);
 
   if (text === "") return ussdMenus.welcome.text;
 
@@ -329,6 +329,25 @@ export const handleUSSDRequest = async (text, userData) => {
       // Track which menu captured the last input
       session.lastInputKey = currentMenu;
       sessionManager.setSession(userData.sessionId, session);
+    }
+
+    // Handle language selection (welcome + settings > languages)
+    if (nextStep === "rw" || nextStep === "en") {
+      const langResponse = await languageHandlers[nextStep](userData);
+
+      // Refresh session, locale and menus after language change
+      session = sessionManager.getSession(userData.sessionId) || session;
+      locale = session.language || locale;
+      ussdMenus = getUssdMenus(locale);
+
+      // If this is the last level in the path, just return the language handler response
+      if (i === levels.length - 1) {
+        return langResponse;
+      }
+
+      // Otherwise, continue navigation from the main menu in the new language
+      currentMenu = "main";
+      continue;
     }
 
     if (languageHandlers[nextStep]) return await languageHandlers[nextStep](userData);

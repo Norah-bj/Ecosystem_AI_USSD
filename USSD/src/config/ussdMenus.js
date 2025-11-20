@@ -19,8 +19,8 @@ export const getUssdMenus = (locale = "en") => {
     2. ${t("welcome.english", {}, locale)}
     `,
       options: {
-        1: "main",
-        2: "main",
+        1: "rw", // switch session language to Kinyarwanda
+        2: "en", // switch session language to English
       },
     },
 
